@@ -1,0 +1,1872 @@
+---
+title: "Final Group Project Report (Graduate Students Only)"
+subtitle: "MA610: Introduction to Data Science · Fall 2026"
+author: "Instructor: Emmanuel Thompson"
+execute:
+  
+  echo: false
+format:
+  html:
+    toc: false
+    include-in-header:
+      text: |
+        <style>
+        h2, .h2 {
+          border-bottom: none;
+          padding-bottom: 0;
+        }
+        .hl {
+          background-color: #ffff00;
+        }
+        </style>
+  docx:
+    toc: false
+  pdf:
+    toc: false
+    include-in-header:
+      text: |
+        \usepackage{xcolor}
+        \usepackage{soulutf8}
+        \soulregister{\textbf}{1}
+        \soulregister{\texttt}{1}
+        \sethlcolor{yellow}
+---
+
+**Course code and course name:** [MA610 Introduction to Data Science]
+
+**Instructor’s name:** Emmanuel Thompson
+
+**Group member 1:** [Ahkam Chowdhury] Degree program: [Data Science, Master's]
+
+**Group member 2:** [Qudsiya Maryam Shaikh] Degree program: [MS Data Science]
+
+**Group member 3:** [Type over this line to write your first and last name.] Degree program: [Type over this line to write your degree program.]
+
+If the group has two members, leave Group member 3 blank.
+
+**Submission date:** 12/13/2026
+
+## PROJECT TITLE
+Corruption, Governance, and Economic Development in Developing Countries: An Analysis of the 2024 Cross-National Data 
+
+
+## INTRODUCTION
+
+### Background of Study
+
+Corruption and governance quality play a central role in economic development. Corruption misallocates public funds, discourages investment, weakens public services, and slows growth (Ugur, 2014), whereas stronger rule of law, government effectiveness, and control of corruption are linked to higher income levels and stable growth (Kaufmann & Kraay, 2024; Transparency International, 2025).
+
+However, this relationship can vary across low-, lower-middle-, and upper-middle-income countries due to differences in institutional capacity (World Bank, 2026). Prior research suggests that corruption may help firms bypass bureaucratic barriers where institutions are weak, while creating greater obstacles where institutions are stronger (Leff, 1964; Méndez & Sepúlveda, 2006; Aidt et al., 2008). Examining how corruption and key governance indicators relate to GDP per capita across income tiers is therefore essential.
+
+### Purpose of the Study
+
+This descriptive study examines associations, rather than causal relationships, between governance quality and economic development across 131 developing countries in 2024. First, it investigates whether the association between perceived public-sector corruption, measured by the Corruption Perceptions Index (CPI; 0–100 scale, where higher scores indicate lower corruption), and economic development, measured by log GDP per capita, differs across low-, lower-middle-, and upper-middle-income groups.
+
+Second, it evaluates whether stronger rule of law (contract enforcement, property rights, and court quality) and greater government effectiveness (public service quality, civil service independence, and policy implementation) from the World Bank's Worldwide Governance Indicators (WGI) are associated with higher GDP per capita. Together, these comparisons clarify how specific governance dimensions relate to development and offer practical insights for policymakers and development agencies.
+
+
+## Research Questions
+
+**Research Question 1 proposed by Qudsiya :** Does the relationship between perceived corruption, measured by the CPI score, and economic development, measured by log GDP per capita, differ among low-, lower-middle-, and upper-middle-income countries? 
+
+**Research Question 2 Proposed by Ahkam:** Do countries with stronger rule of law and government effectiveness tend to have higher GDP per capita? 
+
+
+## DATA AND METHODS
+
+### Data Source and Preparation
+
+**Data sources, variables, and merging:** This study analyzes 2024 cross-national data, where each observation represents one country or economy, from Transparency International's Corruption Perceptions Index (CPI; 0–100 scale, higher = less perceived corruption) and the World Bank's Worldwide Governance Indicators (WGI: control of corruption, rule of law, government effectiveness, and political stability; higher = stronger governance) and World Development Indicators (WDI: GDP per capita in current US$ measuring economic development, GNI per capita growth, inflation rate, foreign direct investment, and unemployment rate), alongside categorical variables income group and geographical region. Using RStudio, we imported the three Excel files (read_excel()), extracted 2024 observations and selected variables (filter(), select()), reshaped WDI data from long to wide format (pivot_wider()), and merged all tables onto WGI control of corruption (chosen for country codes and income classifications) via left_join() on country codes to retain countries with partial missing data.
+
+**Data cleaning, variable creation, and dataset size:** Entries coded as ".." or blanks were converted to "NA", and missing numeric values were kept as "NA" rather than imputed or zero-filled to avoid distortion. Eight missing country names and regions were assigned manually from ISO3 codes and geography, count() and filter() confirmed zero duplicate country codes, quantitative indicators were kept numeric, and income group and region were converted to factors. Numerical summaries, range checks, and boxplots inspected unusual values; potential outliers were retained because they reflect genuine economic and governance conditions rather than errors. Because raw GDP per capita was right-skewed, we created log_gdp_per_capita via log(gdp_per_capita) to compress extreme upper values while retaining both variables. From initial extracted sizes of 182 (CPI), 215 (WGI), and 266 (WDI) observations (215 observations and 14 variables merged), excluding 77 high-income countries and seven economies without income classifications yielded **131 observations and 15 variables**, with three income levels (low, lower-middle, upper-middle) and five regional levels (Americas, Asia Pacific, Eastern Europe and Central Asia, Middle East and North Africa, Sub-Saharan Africa) meeting the 3–5 level requirement without combining categories.
+
+### Statistical and Visualization Methods
+
+**Summary measures, visualizations, and correlation:** Frequencies and percentages summarized income group and region, while mean and median (center), standard deviation, minimum, and maximum (variability), and $Q_1$ and $Q_3$ (position), plus interquartile range (IQR) in Research Question 2, summarized non-missing quantitative values. Bar charts displayed categorical counts, histograms examined the distributions of CPI scores, log GDP per capita, rule of law, and government effectiveness, and boxplots (with jittered points in Research Question 2) compared centers and spread across income tiers. Scatterplots examined relationships with log GDP per capita, faceted across income groups (facet_wrap() in Research Question 1; facet_grid(. ~ income_group) in Research Question 2) and across income groups and regions (facet_grid(income_group ~ region)) with shared axis scales. In Research Question 1, Pearson correlation measured linear association overall and within each income group.
+
+## RESULTS
+
+### General Descriptive Statistics
+
+Across the 131 developing countries, both categorical variables are unequally distributed: upper-middle-income countries form the largest income group with 59 countries (45.04%), followed by lower-middle-income with 47 makes 35.88% and low-income with 25 (19.08%) (Table 1; Figure 1), while regionally Sub-Saharan Africa leads with 48 countries (36.64%), followed by Asia Pacific with 30 makes 22.90%, the Americas with 23  makes 17.56%, Eastern Europe and Central Asia with 18 13.74%), and the Middle East and North Africa with 12 (9.16%) (Table 2; Figure 2).
+
+Across quantitative indicators (Table 3; Table 4), sample sizes vary due to missing values, and all four WGI governance indicators have negative means, with political stability showing the largest standard deviation (0.958) and government effectiveness the smallest (0.667). CPI scores average 33.12 (median = 33, SD = 12.8, range = 8-72), whereas raw GDP per capita (mean = \$5,008.60, median = \$4,187.60, SD = \$3,939) and inflation (mean = 10.06%, median = 3.77%, SD = 23.8 percentage points) show substantial right skewness from high upper-end values.
+
+Distributional and group comparisons reinforce these patterns: CPI scores cluster between 20 and 45 with a slight right skew above 55, reflecting widespread perceived corruption (Figure 3), while log GDP per capita centers between 7 and 9.5 with a slight left skew (mean = 8.14, median = 8.34; Figure 4). Across income tiers, median CPI rises from low- to upper-middle-income countries despite group overlap and a wider low-income IQR (Figure 5), and median log GDP per capita increases with clear separation across all three tiers and one low-income outlier below the lower whisker, consistent with GNI-based income classifications (Figure 6).
+
+
+
+```{r setup, include=FALSE, echo=FALSE}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+
+load("C:/Users/Owner/Downloads/Final_Developing_Countries_2024 2.rdata")
+
+```
+
+
+```{r dataset-verification, include=FALSE}
+str(developing_2024)
+```
+### General Descriptive Statistics
+
+#### Categorical Variables
+
+```{r income-summary, echo=FALSE}
+# Table 1 Frequency and percentage by income group
+
+income_summary <- developing_2024 |>
+  count(income_group) |>
+  mutate(percentage = round(n / sum(n) * 100, 2))
+
+
+knitr::kable(
+  income_summary,
+  caption = "Frequency and Percentage by Income Group",
+  digits = 2
+)
+```
+
+```{r region-summary, echo=FALSE}
+# Table 2 Frequency and percentage by geographical region
+region_summary <- developing_2024 |>
+  count(region) |>
+  mutate(percentage = round(n / sum(n) * 100, 2))
+
+
+knitr::kable(
+  region_summary,
+  caption = "Frequency and Percentage by Geographical Region",
+  digits = 2
+)
+```
+#### Quantitative Variables
+
+```{r quantitative-summary, echo=FALSE}
+# Table 3 Numerical summaries of quantitative variables
+knitr::kable(
+  developing_2024 |>
+    select(where(is.numeric)) |>
+    summary(),
+  caption = "Summary Statistics of Quantitative Variables"
+)
+```
+
+
+```{r standard-deviation, echo=FALSE}
+# able 4 Standard deviation for all quantitative variables
+sd_summary <- developing_2024 |>
+  select(where(is.numeric)) |>
+  summarize(across(everything(), ~ sd(.x, na.rm = TRUE))) |>
+  pivot_longer(
+    cols = everything(),
+    names_to = "variable",
+    values_to = "standard_deviation"
+  )
+
+
+knitr::kable(
+  sd_summary,
+  caption = "Standard Deviations of Quantitative Variables",
+  digits = 2
+)
+```
+#### Visualization of Categorical Variables
+::: {layout-ncol=2}
+
+```{r income-barplot, echo=FALSE, fig.width=6, fig.height=3}
+# Distribution of countries by income group
+ggplot(developing_2024, aes(x = income_group)) +
+  geom_bar(fill = "steelblue") +
+  labs(
+    title = "Figure 1. Distribution of Countries by Income Group",
+    x = "Income Group",
+    y = "Number of Countries"
+  ) +
+  theme_minimal()
+
+```
+
+```{r region-barplot, echo=FALSE, fig.width=6, fig.height=3}
+# Distribution of countries by geographical region
+ggplot(developing_2024, aes(x = region)) +
+  geom_bar(fill = "steelblue") +
+  labs(
+    title = "Figure 2. Distribution of Countries by Region",
+    x = "Geographical Region",
+    y = "Number of Countries"
+  ) +
+  theme_minimal()
+```
+
+:::
+
+#Visualization of quantative Varibales
+
+::: {layout-ncol=2}
+```{r cpi-histogram}
+# Distribution of CPI scores
+developing_2024 |>
+  filter(!is.na(cpi_score)) |>
+  ggplot(aes(x = cpi_score)) +
+  geom_histogram(binwidth = 5, fill = "steelblue", col = "black") +
+  labs(
+    title = "Figure 3. Distribution of CPI Scores",
+    x = "CPI Score",
+    y = "Frequency"
+  ) +
+  theme_minimal()
+```
+
+```{r log-gdp-histogram}
+# Distribution of log GDP per capita
+developing_2024 |>
+  filter(!is.na(log_gdp_per_capita)) |>
+  ggplot(aes(x = log_gdp_per_capita)) +
+  geom_histogram(binwidth = 0.5, fill = "steelblue", col = "black") +
+  labs(
+    title = "Figure 4. Distribution of Log GDP per Capita",
+    x = "Log GDP per Capita",
+    y = "Frequency"
+  ) +
+  theme_minimal()
+```
+:::
+
+
+#### Comparison Across Income Groups
+::: {layout-ncol=2}
+```{r cpi-boxplot, echo=FALSE, fig.width=6, fig.height=3}
+# Compare CPI scores across income groups
+developing_2024 |>
+  filter(!is.na(cpi_score)) |>
+  ggplot(aes(x = income_group, y = cpi_score)) +
+  geom_boxplot(fill = "steelblue") +
+  labs(
+    title = "Figure 5. CPI Scores by Income Group",
+    x = "Income Group",
+    y = "CPI Score"
+  ) +
+  theme_minimal()
+```
+```{r log-gdp-boxplot, echo=FALSE, fig.width=6, fig.height=3}
+# Compare log GDP per capita across income groups
+developing_2024 |>
+  filter(!is.na(log_gdp_per_capita)) |>
+  ggplot(aes(x = income_group, y = log_gdp_per_capita)) +
+  geom_boxplot(fill = "steelblue") +
+  labs(
+    title = "Figure 6. Log GDP per Capita by Income Group",
+    x = "Income Group",
+    y = "Log GDP per Capita"
+  ) +
+  theme_minimal()
+```
+:::
+
+### Research question 1
+
+**Does the relationship between perceived corruption, measured by CPI score, and economic development, measured by log GDP per capita, differ among low-, lower-middle-, and upper-middle-income countries?**
+
+**Variables Used**
+
+- CPI score (`cpi_score`): Measures perceived corruption.
+- Log GDP per capita (`log_gdp_per_capita`): Measures economic development.
+- Income group (`income_group`): Used to compare the three income groups.
+- Geographical region (`region`): Used to compare countries across different regions.
+
+**Main Findings**
+
+Out of 131 developing countries, 116 had available data for both CPI score and log GDP per capita. These include 20 low-income, 45 lower-middle-income, and 51 upper-middle-income countries. The remaining 15 countries were excluded from this analysis due to missing values.
+
+Table 5 shows that the average CPI score is 27.4 for low-income, 32.1 for lower-middle-income, and 38.2 for upper-middle-income countries. The average log GDP per capita also increases across these groups, with values of 6.60, 7.76, and 9.01, respectively.
+
+Figure 7 shows a positive relationship between CPI score and log GDP per capita. The overall correlation of 0.386 in Table 6 also supports this finding. Countries with lower perceived corruption generally tend to have higher GDP per capita.
+
+Figure 8 shows that the relationship is different across the three income groups. As shown in Table 7, low-income countries have the strongest positive correlation (0.406), followed by upper-middle-income countries (0.293). Lower-middle-income countries have a very weak correlation (0.078).
+
+Figure 9 shows the relationship across income groups and geographical regions. Most low-income countries are in Sub-Saharan Africa. Some regions have very few or no countries in certain income groups, making it difficult to compare them.
+
+**Answer to Research Question 1**
+
+Based on the results, the relationship between perceived corruption and economic development appears to differ across income groups. The relationship is strongest in low-income countries, weaker in upper-middle-income countries, and very weak in lower-middle-income countries. However, this analysis only describes the relationship between the variables. It does not show causation or confirm whether the differences between the groups are statistically significant.
+
+
+```{r rq1-data, include=FALSE}
+# Select countries with available CPI and log GDP values
+rq1_data <- developing_2024 |>
+  filter(!is.na(cpi_score), !is.na(log_gdp_per_capita))
+
+# Count available countries by income group
+rq1_data |>
+  count(income_group)
+```
+
+
+```{r rq1-group-summary, echo=FALSE}
+# Tbale 5 Summarize CPI and log GDP by income group
+rq1_summary <- rq1_data |>
+  group_by(income_group) |>
+  summarize(
+    countries = n(),
+    mean_cpi = mean(cpi_score),
+    median_cpi = median(cpi_score),
+    sd_cpi = sd(cpi_score),
+    mean_log_gdp = mean(log_gdp_per_capita),
+    median_log_gdp = median(log_gdp_per_capita),
+    sd_log_gdp = sd(log_gdp_per_capita)
+  )
+#(Xie, 2015) we used book fro kable
+knitr::kable(
+  rq1_summary,
+  caption = "CPI Scores and Log GDP per Capita by Income Group",
+  digits = 2
+)
+```
+
+
+
+::: {layout-ncol=2}
+
+```{r rq1-scatterplot, echo=FALSE, fig.width=6, fig.height=3}
+# Relationship between CPI and log GDP per capita
+rq1_data |>
+  ggplot(aes(x = cpi_score, y = log_gdp_per_capita)) +
+  geom_point(aes(color = income_group), size = 3) +
+  labs(
+    title = "Figure 7. CPI Score and Log GDP per Capita",
+    x = "CPI Score",
+    y = "Log GDP per Capita",
+    color = "Income Group"
+  ) +
+  theme_minimal()
+```
+
+```{r rq1-facet-wrap, echo=FALSE, fig.width=6, fig.height=3}
+# Compare the relationship within each income group
+rq1_data |>
+  ggplot(aes(x = cpi_score, y = log_gdp_per_capita)) +
+  geom_point(aes(color = income_group), size = 3) +
+  facet_wrap(~ income_group) +
+  labs(
+    title = "Figure 8. CPI and Log GDP per Capita by Income Group",
+    x = "CPI Score",
+    y = "Log GDP per Capita",
+    color = "Income Group"
+  ) +
+  theme_minimal()
+```
+:::
+
+```{r rq1-facet-grid, fig.width=7, fig.height=3, echo=FALSE}
+# Compare CPI and log GDP across income groups and regions
+rq1_data |>
+  ggplot(aes(x = cpi_score, y = log_gdp_per_capita)) +
+  geom_point(aes(color = income_group), size = 2) +
+  facet_grid(income_group ~ region) +
+  labs(
+    title = "Figure 9. CPI and Log GDP per Capita by Income Group and Region",
+    x = "CPI Score",
+    y = "Log GDP per Capita",
+    color = "Income Group"
+  ) +
+  theme_minimal()
+```
+
+```{r rq1-overall-correlation, echo=FALSE}
+# Table 6. Overall correlation between CPI and log GDP
+knitr::kable(
+  rq1_data |>
+    summarize(
+      countries = n(),
+      correlation = cor(cpi_score, log_gdp_per_capita)
+    ),
+  caption = "Overall Correlation Between CPI and Log GDP per Capita",
+  digits = 3
+)
+```
+
+```{r rq1-group-correlation, echo=FALSE}
+# table 7 Calculate correlation separately for each income group
+rq1_correlation <- rq1_data |>
+  group_by(income_group) |>
+  summarize(
+    countries = n(),
+    correlation = cor(cpi_score, log_gdp_per_capita)
+  )
+
+knitr::kable(
+  rq1_correlation,
+  caption = "Correlation Between CPI and Log GDP per Capita by Income Group",
+  digits = 3
+)
+```
+
+### Research question 2
+
+**Question:** Do countries with stronger rule of law and government effectiveness tend to have higher GDP per capita?
+
+**Variables Used**
+
+- **Rule of law (rule_of_law):** WGI governance score (-2.5 to +2.5) measuring contract enforcement, property rights, and court quality.
+- **Government effectiveness (government_effectiveness):** WGI governance score (-2.5 to +2.5) measuring public service quality, civil service competence, and policy implementation.
+- **GDP per capita (gdp_per_capita) and log GDP per capita (log_gdp_per_capita):** Economic development in current US dollars and its natural log transformation.
+- **Income group (`income_group`) and geographical region (`region`):** Categorical variables used to compare three income tiers and five regions (AME, AP, ECA, MENA, SSA).
+
+**Main Findings**
+
+Of the 131 developing countries, 125 had complete data across rule of law, government effectiveness, and GDP per capita (6 excluded due to missing values): 20 low-income (16.0%), 47 lower-middle-income (37.6%), and 58 upper-middle-income countries (46.4%). Overall (Table 8), both governance indicators have negative averages, rule of law has a mean of -0.554 (median = -0.556, SD = 0.722, $Q_1 = -1.07$, $Q_3 = -0.133$, range = -2.23 to 1.26) and government effectiveness has a mean of -0.457 (median = -0.396, SD = 0.632, $Q_1 = -0.868$, $Q_3 = 0.010$, range = -2.03 to 0.913), while GDP per capita averages \$5,009 (median = \$4,188, SD = \$3,939) and log GDP per capita averages 8.14 (median = 8.34, SD = 0.956).
+
+Most developing countries score below zero on both indicators, with government effectiveness peaking just below zero (Figures 10 and 11). Across income tiers (Figures 12 and 13; Table 9), mean rule of law rises from -1.10 (median = -1.04, SD = 0.593) in low-income countries to -0.717 (median = -0.715, SD = 0.630) in lower-middle-income and -0.232 (median = -0.211, SD = 0.681) in upper-middle-income countries. Similarly, mean government effectiveness rises from -1.08 (median = -1.05, SD = 0.596) to -0.627 (median = -0.652, SD = 0.522) and -0.105 (median = -0.077, SD = 0.495).
+
+Both governance indicators show clear positive associations with log GDP per capita, stratified from bottom to top by income tier (Figures 14 and 15). Faceting by income group via facet_grid(. ~ income_group) narrows within-panel dispersion due to restricted income ranges while preserving visible upward trends (Figures 16 and 17). Faceting by both income group and region via facet_grid(income_group ~ region) shows low-income, low-governance countries concentrated primarily in Sub-Saharan Africa (SSA), whereas upper-middle-income countries in the Americas (AME), Asia Pacific (AP), and Eastern Europe and Central Asia (ECA) cluster at higher governance and log GDP per capita levels (Figures 18 and 19).
+
+**Answer to Research Question 2**
+
+Yes. Developing countries with stronger rule of law and higher government effectiveness tend to have higher GDP per capita and log GDP per capita, with both governance indicators rising consistently across income tiers. Because this study is descriptive, these findings reflect positive associations rather than causation.
+
+```{r rq2-data, include=FALSE}
+# Subset complete observations for Research Question 2
+rq2_data <- developing_2024 |>
+  filter(
+    !is.na(rule_of_law),
+    !is.na(government_effectiveness),
+    !is.na(gdp_per_capita),
+    !is.na(log_gdp_per_capita)
+  )
+
+# Display total available countries and counts by income group
+rq2_data |>
+  summarize(total_countries = n())
+
+rq2_counts <- rq2_data |>
+  group_by(income_group) |>
+  summarize(n = n(), .groups = "drop") |>
+  mutate(percentage = round(n / sum(n) * 100, 2))
+
+print(rq2_counts)
+```
+
+```{r rq2-summaries, echo=FALSE}
+# Table 8. Overall Summary Statistics for Research Question 2 Variables
+rq2_overall_summary <- tibble(
+  variable = c(
+    "rule_of_law",
+    "government_effectiveness",
+    "gdp_per_capita",
+    "log_gdp_per_capita"
+  ),
+  n = c(
+    length(rq2_data$rule_of_law),
+    length(rq2_data$government_effectiveness),
+    length(rq2_data$gdp_per_capita),
+    length(rq2_data$log_gdp_per_capita)
+  ),
+  mean = round(c(
+    mean(rq2_data$rule_of_law),
+    mean(rq2_data$government_effectiveness),
+    mean(rq2_data$gdp_per_capita),
+    mean(rq2_data$log_gdp_per_capita)
+  ), 3),
+  sd = round(c(
+    sd(rq2_data$rule_of_law),
+    sd(rq2_data$government_effectiveness),
+    sd(rq2_data$gdp_per_capita),
+    sd(rq2_data$log_gdp_per_capita)
+  ), 3),
+  min = round(c(
+    min(rq2_data$rule_of_law),
+    min(rq2_data$government_effectiveness),
+    min(rq2_data$gdp_per_capita),
+    min(rq2_data$log_gdp_per_capita)
+  ), 3),
+  Q1 = round(c(
+    quantile(rq2_data$rule_of_law, 0.25),
+    quantile(rq2_data$government_effectiveness, 0.25),
+    quantile(rq2_data$gdp_per_capita, 0.25),
+    quantile(rq2_data$log_gdp_per_capita, 0.25)
+  ), 3),
+  median = round(c(
+    median(rq2_data$rule_of_law),
+    median(rq2_data$government_effectiveness),
+    median(rq2_data$gdp_per_capita),
+    median(rq2_data$log_gdp_per_capita)
+  ), 3),
+  Q3 = round(c(
+    quantile(rq2_data$rule_of_law, 0.75),
+    quantile(rq2_data$government_effectiveness, 0.75),
+    quantile(rq2_data$gdp_per_capita, 0.75),
+    quantile(rq2_data$log_gdp_per_capita, 0.75)
+  ), 3),
+  max = round(c(
+    max(rq2_data$rule_of_law),
+    max(rq2_data$government_effectiveness),
+    max(rq2_data$gdp_per_capita),
+    max(rq2_data$log_gdp_per_capita)
+  ), 3),
+  IQR = round(c(
+    IQR(rq2_data$rule_of_law),
+    IQR(rq2_data$government_effectiveness),
+    IQR(rq2_data$gdp_per_capita),
+    IQR(rq2_data$log_gdp_per_capita)
+  ), 3)
+)
+
+knitr::kable(
+  rq2_overall_summary,
+  caption = "Overall Summary Statistics for Research Question 2 Variables",
+  digits = 3
+)
+
+
+```
+```{r rq2-group-summary, echo=FALSE}
+# Table 9. Governance Indicators and GDP per Capita by Income Group
+rq2_group_summary <- rq2_data |>
+  group_by(income_group) |>
+  summarize(
+    countries = n(),
+    mean_rol = round(mean(rule_of_law), 3),
+    median_rol = round(median(rule_of_law), 3),
+    sd_rol = round(sd(rule_of_law), 3),
+    mean_ge = round(mean(government_effectiveness), 3),
+    median_ge = round(median(government_effectiveness), 3),
+    sd_ge = round(sd(government_effectiveness), 3),
+    mean_gdp = round(mean(gdp_per_capita), 2),
+    median_gdp = round(median(gdp_per_capita), 2),
+    mean_log_gdp = round(mean(log_gdp_per_capita), 3),
+    median_log_gdp = round(median(log_gdp_per_capita), 3),
+    .groups = "drop"
+  )
+
+knitr::kable(
+  rq2_group_summary,
+  caption = "Governance Indicators and GDP per Capita by Income Group",
+  digits = 3
+)
+```
+
+
+::: {layout-ncol=2}
+```{r rq2-distributions10, fig.width=6, fig.height=3, echo=FALSE}
+
+# Color-blind friendly palette from Module 2: Data Visualization Principles
+color_blind_friendly_cols <- c(
+  "#999999", "#E69F00", "#56B4E9", "#009E73",
+  "#F0E442", "#0072B2", "#D55E00", "#CC79A7"
+)
+
+# Figure 10. Distribution of Rule of Law Scores
+p10 <- rq2_data |>
+  ggplot(aes(rule_of_law)) +
+  geom_histogram(binwidth = 0.25, fill = "blue", col = "black") +
+  labs(
+    title = "Figure 10. Distribution of Rule of Law Scores",
+    x = "Rule of Law Score (-2.5 to +2.5)",
+    y = "Frequency"
+  )
+p10
+```
+
+```{r rq2-distributions11, fig.width=6, fig.height=3, echo=FALSE}
+# Figure 11. Distribution of Government Effectiveness Scores
+p11 <- rq2_data |>
+  ggplot(aes(government_effectiveness)) +
+  geom_histogram(binwidth = 0.25, fill = "blue", col = "black") +
+  labs(
+    title = "Figure 11. Distribution of Government Effectiveness Scores",
+    x = "Government Effectiveness Score (-2.5 to +2.5)",
+    y = "Frequency"
+  )
+p11
+```
+:::
+
+
+::: {layout-ncol=2}
+```{r rq2-distributions12, fig.width=6, fig.height=3, echo=FALSE}
+# Figure 12. Rule of Law Scores by Income Group (with jittered data points)
+p12 <- rq2_data |>
+  ggplot(aes(income_group, rule_of_law, fill = income_group)) +
+  geom_boxplot() +
+  geom_jitter(width = 0.1, alpha = 0.4) +
+  scale_fill_manual(values = color_blind_friendly_cols) +
+  labs(
+    title = "Figure 12. Rule of Law Scores by Income Group",
+    x = "Income Group",
+    y = "Rule of Law Score (-2.5 to +2.5)",
+    fill = "Income Group"
+  )
+p12
+```
+
+```{r rq2-distributions13, fig.width=6, fig.height=3, echo=FALSE}
+# Figure 13. Government Effectiveness Scores by Income Group (with jittered data points)
+p13 <- rq2_data |>
+  ggplot(aes(income_group, government_effectiveness, fill = income_group)) +
+  geom_boxplot() +
+  geom_jitter(width = 0.1, alpha = 0.4) +
+  scale_fill_manual(values = color_blind_friendly_cols) +
+  labs(
+    title = "Figure 13. Government Effectiveness Scores by Income Group",
+    x = "Income Group",
+    y = "Government Effectiveness Score (-2.5 to +2.5)",
+    fill = "Income Group"
+  )
+p13
+```
+:::
+
+::: {layout-ncol=2}
+```{r rq2-scatterplots14, fig.width=6, fig.height=3, echo=FALSE}
+# Figure 14. Rule of Law and Log GDP per Capita
+p14 <- rq2_data |>
+  ggplot(aes(rule_of_law, log_gdp_per_capita, color = income_group)) +
+  geom_point(size = 3) +
+  scale_color_manual(values = color_blind_friendly_cols) +
+  labs(
+    title = "Figure 14. Rule of Law and Log GDP per Capita",
+    x = "Rule of Law Score (-2.5 to +2.5)",
+    y = "Log GDP per Capita",
+    color = "Income Group"
+  )
+p14
+```
+
+```{r rq2-scatterplots115, fig.width=6, fig.height=3, echo=FALSE}
+# Figure 15. Government Effectiveness and Log GDP per Capita
+p15 <- rq2_data |>
+  ggplot(aes(government_effectiveness, log_gdp_per_capita, color = income_group)) +
+  geom_point(size = 3) +
+  scale_color_manual(values = color_blind_friendly_cols) +
+  labs(
+    title = "Figure 15. Government Effectiveness and Log GDP per Capita",
+    x = "Government Effectiveness Score (-2.5 to +2.5)",
+    y = "Log GDP per Capita",
+    color = "Income Group"
+  )
+p15
+```
+:::
+
+::: {layout-ncol=2}
+```{r rq2-scatterplots16, fig.width=6, fig.height=3, echo=FALSE}
+# Figure 16. Rule of Law and Log GDP per Capita by Income Group
+p16 <- rq2_data |>
+  ggplot(aes(rule_of_law, log_gdp_per_capita, color = income_group)) +
+  geom_point(size = 3) +
+  facet_grid(. ~ income_group) +
+  scale_color_manual(values = color_blind_friendly_cols) +
+  labs(
+    title = "Figure 16. Rule of Law and Log GDP per Capita by Income Group",
+    x = "Rule of Law Score",
+    y = "Log GDP per Capita",
+    color = "Income Group"
+  )
+p16
+```
+
+```{r rq2-scatterplots17, fig.width=6, fig.height=3, echo=FALSE}
+# Figure 17. Government Effectiveness and Log GDP per Capita by Income Group
+p17 <- rq2_data |>
+  ggplot(aes(government_effectiveness, log_gdp_per_capita, color = income_group)) +
+  geom_point(size = 3) +
+  facet_grid(. ~ income_group) +
+  scale_color_manual(values = color_blind_friendly_cols) +
+  labs(
+    title = "Figure 17. Government Effectiveness and Log GDP per Capita by Income Group",
+    x = "Government Effectiveness Score",
+    y = "Log GDP per Capita",
+    color = "Income Group"
+  )
+p17
+```
+:::
+
+::: {layout-ncol=2}
+```{r rq2-facet-grid 18, fig.width=6, fig.height=3, echo=FALSE}
+# Figure 18. Rule of Law and Log GDP per Capita by Income Group and Region
+p18 <- rq2_data |>
+  ggplot(aes(rule_of_law, log_gdp_per_capita, color = income_group)) +
+  geom_point(size = 2) +
+  facet_grid(income_group ~ region) +
+  scale_color_manual(values = color_blind_friendly_cols) +
+  labs(
+    title = "Figure 18. Rule of Law and Log GDP per Capita by Income Group and Region",
+    x = "Rule of Law Score",
+    y = "Log GDP per Capita",
+    color = "Income Group"
+  )
+p18
+```
+
+```{r rq2-facet-grid19, fig.width=6, fig.height=3, echo=FALSE}
+
+# Figure 19. Government Effectiveness and Log GDP per Capita by Income Group and Region
+p19 <- rq2_data |>
+  ggplot(aes(government_effectiveness, log_gdp_per_capita, color = income_group)) +
+  geom_point(size = 2) +
+  facet_grid(income_group ~ region) +
+  scale_color_manual(values = color_blind_friendly_cols) +
+  labs(
+    title = "Figure 19. Government Effectiveness and Log GDP per Capita by Income Group and Region",
+    x = "Government Effectiveness Score",
+    y = "Log GDP per Capita",
+    color = "Income Group"
+  )
+p19
+```
+:::
+
+/clearpage
+
+## CONCLUSIONS
+
+This study examined cross-national patterns among perceived corruption, governance quality, and economic development across 131 developing countries in 2024 using data from Transparency International and the World Bank. Descriptive analysis revealed substantial variation across developing economies, with Sub-Saharan Africa accounting for the largest regional share (36.64%) and upper-middle-income countries representing the largest income tier (45.04%). Across the sample, average governance scores were negative, and right skewness in raw GDP per capita (mean = \$5,008.60, median = \$4,187.60) justified using log GDP per capita for distributional and bivariate comparisons.
+
+For Research Question 1, countries with higher CPI scores (lower perceived corruption) generally exhibited higher log GDP per capita (r = 0.386 across 116 complete cases), and the strength of this association differed across income tiers, strongest in low-income countries (r = 0.406), moderate in upper-middle-income countries (r = 0.293), and very weak in lower-middle-income countries (r = 0.078). For Research Question 2, countries with stronger rule of law and higher government effectiveness consistently achieved higher GDP per capita and log GDP per capita across 125 complete cases. Mean rule of law increased from -1.10 in low-income countries to -0.232 in upper-middle-income countries, while mean government effectiveness rose from -1.08 to -0.105.
+
+Together, these findings fulfill the project's purpose by showing that stronger institutional quality and lower perceived corruption are positively associated with higher economic development in developing economies, while varying across income tiers and geographical regions. Because this analysis is observational and descriptive, these patterns indicate statistical associations rather than causal effects, underscoring the value of pairing institutional reforms with income-specific development strategies.
+
+
+## REFERENCES
+
+Aidt, T., Dutta, J., & Sena, V. (2008). Governance regimes, corruption and growth: Theory and evidence. *Journal of Comparative Economics, 36*(2), 195–220. https://doi.org/10.1016/j.jce.2007.11.004
+
+Irizarry, R. A. (n.d.). *Introduction to data science*. https://rafalab.dfci.harvard.edu/dsbook-part-1/
+
+Kaufmann, D., & Kraay, A. (2024). *The Worldwide Governance Indicators: Methodology and 2024 update* (Policy Research Working Paper No. 10952). World Bank. https://doi.org/10.1596/1813-9450-10952
+
+Leff, N. H. (1964). Economic development through bureaucratic corruption. *American Behavioral Scientist, 8*(3), 8–14. https://doi.org/10.1177/000276426400800303
+
+Méndez, F., & Sepúlveda, F. (2006). Corruption, growth and political regimes: Cross country evidence. *European Journal of Political Economy, 22*(1), 82–98. https://doi.org/10.1016/j.ejpoleco.2005.04.005
+
+Thompson, E. (2026). MA 610: Introduction to data science [Lecture notes]. Southeast Missouri State University.
+
+Transparency International. (2025). *Corruption Perceptions Index 2024* [Data set]. https://www.transparency.org/en/cpi/2024
+
+Transparency International. (n.d.). *The ABCs of the CPI: How the Corruption Perceptions Index is calculated*. https://www.transparency.org/en/news/how-cpi-scores-are-calculated
+
+Ugur, M. (2014). Corruption's direct effects on per-capita income growth: A meta-analysis. *Journal of Economic Surveys, 28*(3), 472–490.
+
+World Bank. (2026a). *The Worldwide Governance Indicators: Methodology for measuring governance using perception data*. https://www.worldbank.org/en/publication/worldwide-governance-indicators/documentation
+
+World Bank. (2026b). *Worldwide Governance Indicators: 2026 update* [Data set]. https://datacatalog.worldbank.org/search/dataset/0038026/worldwide-governance-indicators
+
+World Bank. (n.d.-a). *World Bank country and lending groups*. https://datahelpdesk.worldbank.org/knowledgebase/articles/906519-world-bank-country-and-lending-groups
+
+World Bank. (n.d.-b). *World Development Indicators* [Data set]. https://databank.worldbank.org/source/world-development-indicators
+
+World Bank. (n.d.-c). *World Development Indicators: Metadata glossary*. https://databank.worldbank.org/metadataglossary/world-development-indicators
+
+Xie, Y. (2015). Dynamic documents with R and knitr (2nd ed.). Chapman and Hall/CRC.
+
+Irizarry, R. A. (2025). Introduction to Data Science: Data Wrangling and Visualization with R (2nd ed.). CRC Press.
+
+
+
+
+## CONTRIBUTION STATEMENTS
+
+**Ahkam Chowdhury:** Introduction, purpose of the study, data methods, RQ2 analysis, interpretation and graphs, and preparing the slides.
+
+**Qudsiya Maryam Shaikh:** Introduction, purpose of the study, data methods, data cleaning, RQ1, general descriptive analysis, tables and graphs, references, and preparing the slides.
+
+**Shared Contributions:** Dataset selection, Project title, Outline, Conclusions, merging,  discussions, review of course notes, and delivering the presentation.
+
+
+
+
+
+## APPENDICES
+
+### Appendix A: R Code
+
+## A.1 Data Preparation and Cleaning
+
+```{r appendix-data-preparation, eval=FALSE, echo=TRUE}
+
+# MA 610 Final Project
+# # Commented out for rendering: raw .xlsx files are on collaborator's local drive
+# # Final_Developing_Countries_2024.RData (loaded in the setup chunk) already contains the merged and cleaned developing_2024 dataset produced by these steps.
+
+
+# library(readxl)
+# library(dplyr)
+# library(tidyr)
+# library(ggplot2)
+# 
+#  
+# # cpi_file <- "C:/Users/sssga2/Desktop/MA 610 Project Original Data and All/CPI 2012 to 2025.xlsx"
+# # 
+# # wdi_file <- "C:/Users/sssga2/Desktop/MA 610 Project Original Data and All/P_Data_Extract_From_World_Development_Indicators.xlsx"
+# # 
+# # wgi_file <- "C:/Users/sssga2/Desktop/MA 610 Project Original Data and All/wgidataset_with_sourcedata-2026.xlsx"
+# 
+# 
+# 
+# # excel_sheets(cpi_file)
+# # excel_sheets(wdi_file)
+# # excel_sheets(wgi_file)
+# 
+# 
+# # CPI file
+# cpi_data <- read_excel(cpi_file, skip = 3)
+# names(cpi_data)
+# 
+# # WDI file
+# wdi_data <- read_excel(wdi_file, sheet = "Data")
+# names(wdi_data)
+# 
+# # WGI files
+# cc_data <- read_excel(wgi_file, sheet = "cc")
+# names(cc_data)
+# 
+# rl_data <- read_excel(wgi_file, sheet = "rl")
+# names(rl_data)
+# 
+# ge_data <- read_excel(wgi_file, sheet = "ge")
+# names(ge_data)
+# 
+# pv_data <- read_excel(wgi_file, sheet = "pv")
+# names(pv_data)
+# 
+# # CPI 2024 data
+# cpi_data |>
+#   select(`Country / Territory`, ISO3, Region, `CPI score 2024`) |>
+#   head(10)
+# 
+# # Check WDI indicators
+# wdi_data |>
+#   distinct(`Series Code`, `Series Name`) |>
+#   arrange(`Series Code`)
+# 
+# # Checking WGI years and income classifications
+# cc_data |>
+#   count(Year, `Income classification`)
+# 
+# #  Check that how many 2024 observations are in each WGI sheet
+# cc_data |> filter(Year == 2024) |> nrow()
+# rl_data |> filter(Year == 2024) |> nrow()
+# ge_data |> filter(Year == 2024) |> nrow()
+# pv_data |> filter(Year == 2024) |> nrow()
+# 
+# # Get  CPI data for 2024
+# 
+# cpi_2024 <- cpi_data |>
+#   select(
+#     country = `Country / Territory`,
+#     country_code = ISO3,
+#     region = Region,
+#     cpi_score = `CPI score 2024`
+#   )
+# 
+# # Get WGI data for 2024
+# 
+# cc_2024 <- cc_data |>
+#   filter(Year == 2024) |>
+#   select(
+#     country_code = `Economy (code)`,
+#     income_group = `Income classification`,
+#     control_corruption = `Governance estimate (approx. -2.5 to +2.5)`
+#   )
+# 
+# rl_2024 <- rl_data |>
+#   filter(Year == 2024) |>
+#   select(
+#     country_code = `Economy (code)`,
+#     rule_of_law = `Governance estimate (approx. -2.5 to +2.5)`
+#   )
+# 
+# ge_2024 <- ge_data |>
+#   filter(Year == 2024) |>
+#   select(
+#     country_code = `Economy (code)`,
+#     government_effectiveness = `Governance estimate (approx. -2.5 to +2.5)`
+#   )
+# 
+# pv_2024 <- pv_data |>
+#   filter(Year == 2024) |>
+#   select(
+#     country_code = `Economy (code)`,
+#     political_stability = `Governance estimate (approx. -2.5 to +2.5)`
+#   )
+# 
+# # Confirm what we got  CPI and WGI datasets
+# str(cpi_2024)
+# str(cc_2024)
+# str(rl_2024)
+# str(ge_2024)
+# str(pv_2024)
+# 
+# # Clean WDI data
+# 
+# wdi_2024 <- wdi_data |>
+#   filter(`Series Code` %in% c(
+#     "NY.GDP.PCAP.CD",
+#     "BX.KLT.DINV.WD.GD.ZS",
+#     "FP.CPI.TOTL.ZG",
+#     "SL.UEM.TOTL.ZS",
+#     "NY.GNP.PCAP.KD.ZG"
+#   )) |>
+#   select(
+#     country_code = `Country Code`,
+#     indicator = `Series Code`,
+#     value = `2024 [YR2024]`
+#   ) |>
+#   mutate(
+#     value = as.character(value),
+#     value = case_when(
+#       value == ".." | value == "" ~ NA_character_,
+#       TRUE ~ value
+#     ),
+#     value = as.numeric(value)
+#   )
+# 
+# # Look for duplicate country-indicator combinations
+# wdi_2024 |>
+#   count(country_code, indicator) |>
+#   filter(n > 1)
+# 
+# # Convert indicators into separate columns
+# 
+# wdi_2024 <- wdi_2024 |>
+#   pivot_wider(
+#     names_from = indicator,
+#     values_from = value
+#   ) |>
+#   rename(
+#     gdp_per_capita = `NY.GDP.PCAP.CD`,
+#     foreign_direct_investment = `BX.KLT.DINV.WD.GD.ZS`,
+#     inflation_rate = `FP.CPI.TOTL.ZG`,
+#     unemployment_rate = `SL.UEM.TOTL.ZS`,
+#     gni_per_capita_growth = `NY.GNP.PCAP.KD.ZG`
+#   )
+# 
+# # Confirm the cleaned data
+# str(wdi_2024)
+# head(wdi_2024)
+# 
+# # No: of  missing values in each variable
+# wdi_2024 |> summarize(across(everything(), ~ sum(is.na(.x))))
+# 
+# # Step 9: Count available observations for each WDI indicator
+# 
+# wdi_2024 |>
+#   summarize(
+#     total_countries = n(),
+#     gdp_available = sum(!is.na(gdp_per_capita)),
+#     inflation_available = sum(!is.na(inflation_rate)),
+#     fdi_available = sum(!is.na(foreign_direct_investment)),
+#     unemployment_available = sum(!is.na(unemployment_rate)),
+#     gni_growth_available = sum(!is.na(gni_per_capita_growth))
+#   )
+# 
+# # If any  unique country codes
+# 
+# nrow(wdi_2024)
+# wdi_2024 |> distinct(country_code) |> nrow()
+# 
+# # Check if  any country codes are duplicated
+# 
+# wdi_2024 |>
+#   count(country_code) |>
+#   filter(n > 1)
+# 
+# # if any duplicates in CPI and WGI datasets
+# 
+# cpi_2024 |> count(country_code) |> filter(n > 1)
+# 
+# cc_2024 |> count(country_code) |> filter(n > 1)
+# 
+# rl_2024 |> count(country_code) |> filter(n > 1)
+# 
+# ge_2024 |> count(country_code) |> filter(n > 1)
+# 
+# pv_2024 |> count(country_code) |> filter(n > 1)
+# 
+# # Step 12: Check income classifications
+# 
+# cc_2024 |>
+#   count(income_group)
+# 
+# # Merge all 2024 datasets
+# 
+# merged_2024 <- cc_2024 |>
+#   left_join(cpi_2024, by = "country_code") |>
+#   left_join(rl_2024, by = "country_code") |>
+#   left_join(ge_2024, by = "country_code") |>
+#   left_join(pv_2024, by = "country_code") |>
+#   left_join(wdi_2024, by = "country_code")
+# 
+# # dimensions
+# str(merged_2024)
+# 
+# # variable names
+# names(merged_2024)
+# 
+# # see the first six observations
+# head(merged_2024)
+# 
+# # look duplicate country codes
+# merged_2024 |> count(country_code) |> filter(n > 1)
+# 
+# # missing values
+# merged_2024 |> summarize(across(everything(), ~ sum(is.na(.x))))
+# 
+# # Filter low- and middle-income countries
+# 
+# developing_2024 <- merged_2024 |>
+#   filter(income_group %in% c(
+#     "Low income",
+#     "Lower middle income",
+#     "Upper middle income"
+#   ))
+# 
+# # dimensions
+# str(developing_2024)
+# 
+# # income groups
+# developing_2024 |>
+#   count(income_group)
+# 
+# # missing values after filtering
+# developing_2024 |> summarize(across(everything(), ~ sum(is.na(.x))))
+# 
+# # duplicate country codes
+# developing_2024 |> count(country_code) |> filter(n > 1)
+# 
+# #  dimensions
+# str(developing_2024)
+# 
+# # income groups
+# developing_2024 |>
+#   count(income_group)
+# 
+# # Check missing values
+# developing_2024 |> summarize(across(everything(), ~ sum(is.na(.x))))
+# 
+# # Check duplicate country codes
+# developing_2024 |> count(country_code) |> filter(n > 1)
+# 
+# # Step 15: Check existing regional categories
+# 
+# developing_2024 |>
+#   count(region)
+# 
+# # if any country with missing regions
+# 
+# developing_2024 |>
+#   filter(is.na(region)) |>
+#   select(country_code, country, income_group)
+# 
+# # Assigning missing regions based on geographical location
+# 
+# developing_2024 <- developing_2024 |>
+#   mutate(
+#     region = case_when(
+#       is.na(region) & country_code %in%
+#         c("FSM", "KIR", "MHL", "TON", "TUV", "WSM") ~ "AP",
+#       
+#       is.na(region) & country_code == "PSE" ~ "MENA",
+#       
+#       is.na(region) & country_code == "XKX" ~ "ECA",
+#       
+#       TRUE ~ region
+#     )
+#   )
+# 
+# developing_2024 |>
+#   count(region)
+# 
+# # Assigning missing country names
+# 
+# developing_2024 <- developing_2024 |>
+#   mutate(
+#     country = case_when(
+#       is.na(country) & country_code == "FSM" ~ "Micronesia",
+#       is.na(country) & country_code == "KIR" ~ "Kiribati",
+#       is.na(country) & country_code == "MHL" ~ "Marshall Islands",
+#       is.na(country) & country_code == "PSE" ~ "Palestine",
+#       is.na(country) & country_code == "TON" ~ "Tonga",
+#       is.na(country) & country_code == "TUV" ~ "Tuvalu",
+#       is.na(country) & country_code == "WSM" ~ "Samoa",
+#       is.na(country) & country_code == "XKX" ~ "Kosovo",
+#       TRUE ~ country
+#     )
+#   )
+# 
+# # if any  missing country names and regions
+# 
+# sum(is.na(developing_2024$country))
+# sum(is.na(developing_2024$region))
+# 
+# # dataset dimensions
+# 
+# str(developing_2024)
+# 
+# # Confirm the  variable types
+# 
+# str(developing_2024)
+# 
+# # Convert categorical variables into factors
+# 
+# developing_2024 <- developing_2024 |>
+#   mutate(
+#     income_group = factor(
+#       income_group,
+#       levels = c(
+#         "Low income",
+#         "Lower middle income",
+#         "Upper middle income"
+#       )
+#     ),
+#     region = factor(
+#       region,
+#       levels = c("AME", "AP", "ECA", "MENA", "SSA")
+#     )
+#   )
+# 
+# # Verify variable types
+# 
+# str(developing_2024)
+# 
+# #  categorical levels
+# 
+# levels(developing_2024$income_group)
+# levels(developing_2024$region)
+# 
+# # No:of categorical levels
+# 
+# length(levels(developing_2024$income_group))
+# length(levels(developing_2024$region))
+# 
+# # see quantitative variables
+# 
+# developing_2024 |>
+#   select(where(is.numeric)) |>
+#   summary()
+# 
+# # Check invalid CPI scores
+# 
+# developing_2024 |>
+#   filter(cpi_score < 0 | cpi_score > 100) |>
+#   select(country, cpi_score)
+# 
+# # Check invalid GDP per capita values
+# 
+# developing_2024 |>
+#   filter(gdp_per_capita <= 0) |>
+#   select(country, gdp_per_capita)
+# 
+# # Check invalid unemployment rates
+# 
+# developing_2024 |>
+#   filter(unemployment_rate < 0 | unemployment_rate > 100) |>
+#   select(country, unemployment_rate)
+# 
+# # Examine unusual values with boxplots 
+# 
+# boxplot(developing_2024$control_corruption, main = "Control Corruption")
+# boxplot(developing_2024$cpi_score, main = "Cpi Score")
+# boxplot(developing_2024$rule_of_law, main = "Rule Of Law")
+# boxplot(developing_2024$government_effectiveness, main = "Government Effectiveness")
+# boxplot(developing_2024$political_stability, main = "Political Stability")
+# boxplot(developing_2024$gni_per_capita_growth, main = "Gni Per Capita Growth")
+# boxplot(developing_2024$gdp_per_capita, main = "Gdp Per Capita")
+# boxplot(developing_2024$inflation_rate, main = "Inflation Rate")
+# boxplot(developing_2024$foreign_direct_investment, main = "Foreign Direct Investment")
+# boxplot(developing_2024$unemployment_rate, main = "Unemployment Rate")
+# 
+# # Missing values and unusual observations
+# # Keep missing numeric values as NAs
+# # The 1.5 * IQR rule was not confirmed in the supplied notes.
+# # Review the boxplots and check unusual values against original sources.
+# developing_2024 |> filter(is.na(cpi_score) | is.na(gdp_per_capita)) |>
+#   select(country, country_code, cpi_score, gdp_per_capita)
+# 
+# # Create new variable - log GDP per capita
+# 
+# developing_2024 <- developing_2024 |>
+#   mutate(
+#     log_gdp_per_capita = log(gdp_per_capita)
+#   )
+# 
+# # Check original and new variable
+# 
+# summary(developing_2024$gdp_per_capita)
+# 
+# summary(developing_2024$log_gdp_per_capita)
+# 
+# # Check missing values in the new variable
+# 
+# sum(is.na(developing_2024$log_gdp_per_capita))
+# 
+# # Check dataset dimensions
+# 
+# str(developing_2024)
+# 
+# # Original GDP per capita distribution
+# 
+# hist(
+#   developing_2024$gdp_per_capita,
+#   main = "Distribution of GDP per Capita",
+#   xlab = "GDP per Capita (US$)"
+# )
+# 
+# # Log-transformed GDP per capita distribution
+# 
+# hist(
+#   developing_2024$log_gdp_per_capita,
+#   main = "Distribution of Log GDP per Capita",
+#   xlab = "Log GDP per Capita"
+# )
+# 
+# # Final data quality checks
+# 
+# str(developing_2024)
+# 
+# str(developing_2024)
+# 
+# names(developing_2024)
+# 
+# # Missing values and percentages
+# 
+# missing_summary <- developing_2024 |>
+#   summarize(across(everything(), ~ sum(is.na(.x)))) |>
+#   pivot_longer(
+#     cols = everything(),
+#     names_to = "variable",
+#     values_to = "missing_count"
+#   ) |>
+#   mutate(
+#     available_count = nrow(developing_2024) - missing_count,
+#     missing_percentage = round(
+#       missing_count / nrow(developing_2024) * 100, 2
+#     )
+#   )
+# 
+# print(missing_summary, n = Inf)
+# 
+# # Countries with missing CPI scores
+# 
+# developing_2024 |>
+#   filter(is.na(cpi_score)) |>
+#   select(country, country_code, income_group)
+# 
+# # Countries with missing GDP per capita
+# 
+# developing_2024 |>
+#   filter(is.na(gdp_per_capita)) |>
+#   select(country, country_code, income_group)
+# 
+# # Check duplicate observations
+# 
+# developing_2024 |> group_by(across(everything())) |> summarize(n = n()) |> ungroup() |> filter(n > 1)
+# 
+# # Check duplicate country codes
+# 
+# developing_2024 |> count(country_code) |> filter(n > 1)
+# 
+# # Verify income groups
+# 
+# developing_2024 |> count(income_group)
+# 
+# # Verify regional groups
+# 
+# developing_2024 |> count(region)
+# 
+# # save(developing_2024,file = "C:/Users/sssga2/Desktop/MA 610 Project Original Data and All/Final_Developing_Countries_2024.csv")
+```
+
+
+## A.2 General Descriptive Statistics ##
+```{r eval=FALSE, echo=TRUE}
+
+str(developing_2024)
+
+# Table 1 Frequency and percentage by income group
+income_summary <- developing_2024 |>
+  count(income_group) |>
+  mutate(percentage = round(n / sum(n) * 100, 2))
+
+income_summary
+
+# Table 2 Frequency and percentage by geographical region
+region_summary <- developing_2024 |>
+  count(region) |>
+  mutate(percentage = round(n / sum(n) * 100, 2))
+
+region_summary
+print(income_summary)
+print(region_summary)
+
+# Numerical summaries of quantitative variables
+developing_2024 |>
+  select(where(is.numeric)) |>
+  summary()
+
+# Standard deviation for all quantitative variables
+sd_summary <- developing_2024 |>
+  select(where(is.numeric)) |>
+  summarize(across(everything(), ~ sd(.x, na.rm = TRUE))) |>
+  pivot_longer(
+    cols = everything(),
+    names_to = "variable",
+    values_to = "standard_deviation"
+  )
+
+print(sd_summary, n = Inf)
+
+# Figure 1. Distribution of countries by income group
+ggplot(developing_2024, aes(x = income_group)) +
+  geom_bar(fill = "steelblue") +
+  labs(
+    title = "Figure 1. Distribution of Countries by Income Group",
+    x = "Income Group",
+    y = "Number of Countries"
+  ) +
+  theme_minimal()
+
+# Figure 2. Distribution of countries by geographical region
+ggplot(developing_2024, aes(x = region)) +
+  geom_bar(fill = "steelblue") +
+  labs(
+    title = "Figure 2. Distribution of Countries by Region",
+    x = "Geographical Region",
+    y = "Number of Countries"
+  ) +
+  theme_minimal()
+
+# Figure 3. Distribution of CPI scores
+developing_2024 |>
+  filter(!is.na(cpi_score)) |>
+  ggplot(aes(x = cpi_score)) +
+  geom_histogram(binwidth = 5, fill = "steelblue", col = "black") +
+  labs(
+    title = "Figure 3. Distribution of CPI Scores",
+    x = "CPI Score",
+    y = "Frequency"
+  ) +
+  theme_minimal()
+
+# Figure 4. Distribution of log GDP per capita
+developing_2024 |>
+  filter(!is.na(log_gdp_per_capita)) |>
+  ggplot(aes(x = log_gdp_per_capita)) +
+  geom_histogram(binwidth = 0.5, fill = "steelblue", col = "black") +
+  labs(
+    title = "Figure 4. Distribution of Log GDP per Capita",
+    x = "Log GDP per Capita",
+    y = "Frequency"
+  ) +
+  theme_minimal()
+
+# Figure 5. Compare CPI scores across income groups
+developing_2024 |>
+  filter(!is.na(cpi_score)) |>
+  ggplot(aes(x = income_group, y = cpi_score)) +
+  geom_boxplot(fill = "steelblue") +
+  labs(
+    title = "Figure 5. CPI Scores by Income Group",
+    x = "Income Group",
+    y = "CPI Score"
+  ) +
+  theme_minimal()
+
+# Figure 6. Compare log GDP per capita across income groups
+developing_2024 |>
+  filter(!is.na(log_gdp_per_capita)) |>
+  ggplot(aes(x = income_group, y = log_gdp_per_capita)) +
+  geom_boxplot(fill = "steelblue") +
+  labs(
+    title = "Figure 6. Log GDP per Capita by Income Group",
+    x = "Income Group",
+    y = "Log GDP per Capita"
+  ) +
+  theme_minimal()
+```
+
+## A.3 Research Question 1 Analysis ##
+
+```{r eval=FALSE, echo=TRUE}
+
+rq1_data <- developing_2024 |>
+  filter(!is.na(cpi_score), !is.na(log_gdp_per_capita))
+
+rq1_data |>
+  count(income_group)
+
+rq1_summary <- rq1_data |>
+  group_by(income_group) |>
+  summarize(
+    countries = n(),
+    mean_cpi = mean(cpi_score),
+    median_cpi = median(cpi_score),
+    sd_cpi = sd(cpi_score),
+    mean_log_gdp = mean(log_gdp_per_capita),
+    median_log_gdp = median(log_gdp_per_capita),
+    sd_log_gdp = sd(log_gdp_per_capita)
+  )
+
+print(rq1_summary, width = Inf)
+
+rq1_data |>
+  ggplot(aes(x = cpi_score, y = log_gdp_per_capita)) +
+  geom_point(aes(color = income_group), size = 3) +
+  labs(
+    title = "Figure 7. CPI Score and Log GDP per Capita",
+    x = "CPI Score",
+    y = "Log GDP per Capita",
+    color = "Income Group"
+  ) +
+  theme_minimal()
+
+rq1_data |>
+  ggplot(aes(x = cpi_score, y = log_gdp_per_capita)) +
+  geom_point(aes(color = income_group), size = 3) +
+  facet_wrap(~ income_group) +
+  labs(
+    title = "Figure 8. CPI and Log GDP per Capita by Income Group",
+    x = "CPI Score",
+    y = "Log GDP per Capita",
+    color = "Income Group"
+  ) +
+  theme_minimal()
+
+rq1_data |>
+  ggplot(aes(x = cpi_score, y = log_gdp_per_capita)) +
+  geom_point(aes(color = income_group), size = 2) +
+  facet_grid(income_group ~ region) +
+  labs(
+    title = "Figure 9. CPI and Log GDP per Capita by Income Group and Region",
+    x = "CPI Score",
+    y = "Log GDP per Capita",
+    color = "Income Group"
+  ) +
+  theme_minimal()
+
+rq1_data |>
+  summarize(
+    countries = n(),
+    correlation = cor(cpi_score, log_gdp_per_capita)
+  )
+
+rq1_correlation <- rq1_data |>
+  group_by(income_group) |>
+  summarize(
+    countries = n(),
+    correlation = cor(cpi_score, log_gdp_per_capita)
+  )
+
+print(rq1_correlation)
+```
+
+
+## A.4 Research Question 2:
+
+```{r eval=FALSE, echo=TRUE}
+#| code-fold: true
+#| code-summary: "Show R Code"
+## Research Question 2:
+
+# Load packages
+library(dplyr)
+library(ggplot2)
+
+
+rq2_data <- developing_2024 |>
+  filter(
+    !is.na(rule_of_law),
+    !is.na(government_effectiveness),
+    !is.na(gdp_per_capita),
+    !is.na(log_gdp_per_capita)
+  )
+
+# Display total available developing countries
+rq2_data |>
+  summarize(total_countries = n())
+
+# Display counts and percentages by income group
+rq2_counts <- rq2_data |>
+  group_by(income_group) |>
+  summarize(n = n(), .groups = "drop") |>
+  mutate(percentage = round(n / sum(n) * 100, 2))
+
+print(rq2_counts)
+
+
+# 2. Summary Statistics Tables (Tables 8 and 9)
+
+# Table 8. Overall Summary Statistics for Research Question 2 Variables
+rq2_overall_summary <- tibble(
+  variable = c(
+    "rule_of_law",
+    "government_effectiveness",
+    "gdp_per_capita",
+    "log_gdp_per_capita"
+  ),
+  n = c(
+    length(rq2_data$rule_of_law),
+    length(rq2_data$government_effectiveness),
+    length(rq2_data$gdp_per_capita),
+    length(rq2_data$log_gdp_per_capita)
+  ),
+  mean = round(c(
+    mean(rq2_data$rule_of_law),
+    mean(rq2_data$government_effectiveness),
+    mean(rq2_data$gdp_per_capita),
+    mean(rq2_data$log_gdp_per_capita)
+  ), 3),
+  sd = round(c(
+    sd(rq2_data$rule_of_law),
+    sd(rq2_data$government_effectiveness),
+    sd(rq2_data$gdp_per_capita),
+    sd(rq2_data$log_gdp_per_capita)
+  ), 3),
+  min = round(c(
+    min(rq2_data$rule_of_law),
+    min(rq2_data$government_effectiveness),
+    min(rq2_data$gdp_per_capita),
+    min(rq2_data$log_gdp_per_capita)
+  ), 3),
+  Q1 = round(c(
+    quantile(rq2_data$rule_of_law, 0.25),
+    quantile(rq2_data$government_effectiveness, 0.25),
+    quantile(rq2_data$gdp_per_capita, 0.25),
+    quantile(rq2_data$log_gdp_per_capita, 0.25)
+  ), 3),
+  median = round(c(
+    median(rq2_data$rule_of_law),
+    median(rq2_data$government_effectiveness),
+    median(rq2_data$gdp_per_capita),
+    median(rq2_data$log_gdp_per_capita)
+  ), 3),
+  Q3 = round(c(
+    quantile(rq2_data$rule_of_law, 0.75),
+    quantile(rq2_data$government_effectiveness, 0.75),
+    quantile(rq2_data$gdp_per_capita, 0.75),
+    quantile(rq2_data$log_gdp_per_capita, 0.75)
+  ), 3),
+  max = round(c(
+    max(rq2_data$rule_of_law),
+    max(rq2_data$government_effectiveness),
+    max(rq2_data$gdp_per_capita),
+    max(rq2_data$log_gdp_per_capita)
+  ), 3),
+  IQR = round(c(
+    IQR(rq2_data$rule_of_law),
+    IQR(rq2_data$government_effectiveness),
+    IQR(rq2_data$gdp_per_capita),
+    IQR(rq2_data$log_gdp_per_capita)
+  ), 3)
+)
+
+print(rq2_overall_summary)
+
+# Table 9. Governance Indicators and GDP per Capita by Income Group
+rq2_group_summary <- rq2_data |>
+  group_by(income_group) |>
+  summarize(
+    countries = n(),
+    mean_rol = round(mean(rule_of_law), 3),
+    median_rol = round(median(rule_of_law), 3),
+    sd_rol = round(sd(rule_of_law), 3),
+    mean_ge = round(mean(government_effectiveness), 3),
+    median_ge = round(median(government_effectiveness), 3),
+    sd_ge = round(sd(government_effectiveness), 3),
+    mean_gdp = round(mean(gdp_per_capita), 2),
+    median_gdp = round(median(gdp_per_capita), 2),
+    mean_log_gdp = round(mean(log_gdp_per_capita), 3),
+    median_log_gdp = round(median(log_gdp_per_capita), 3),
+    .groups = "drop"
+  )
+
+print(rq2_group_summary)
+
+
+# 3. Distributions and Group Boxplots (Figures 10-13)
+
+# Color-blind friendly palette from Module 2: Data Visualization Principles
+color_blind_friendly_cols <- c(
+  "#999999", "#E69F00", "#56B4E9", "#009E73",
+  "#F0E442", "#0072B2", "#D55E00", "#CC79A7"
+)
+
+# Figure 10. Distribution of Rule of Law Scores
+p10 <- rq2_data |>
+  ggplot(aes(rule_of_law)) +
+  geom_histogram(binwidth = 0.25, fill = "blue", col = "black") +
+  labs(
+    title = "Figure 10. Distribution of Rule of Law Scores",
+    x = "Rule of Law Score (-2.5 to +2.5)",
+    y = "Frequency"
+  )
+p10
+
+# Figure 11. Distribution of Government Effectiveness Scores
+p11 <- rq2_data |>
+  ggplot(aes(government_effectiveness)) +
+  geom_histogram(binwidth = 0.25, fill = "blue", col = "black") +
+  labs(
+    title = "Figure 11. Distribution of Government Effectiveness Scores",
+    x = "Government Effectiveness Score (-2.5 to +2.5)",
+    y = "Frequency"
+  )
+p11
+
+# Figure 12. Rule of Law Scores by Income Group
+p12 <- rq2_data |>
+  ggplot(aes(income_group, rule_of_law, fill = income_group)) +
+  geom_boxplot() +
+  geom_jitter(width = 0.1, alpha = 0.4) +
+  scale_fill_manual(values = color_blind_friendly_cols) +
+  labs(
+    title = "Figure 12. Rule of Law Scores by Income Group",
+    x = "Income Group",
+    y = "Rule of Law Score (-2.5 to +2.5)",
+    fill = "Income Group"
+  )
+p12
+
+# Figure 13. Government Effectiveness Scores by Income Group
+p13 <- rq2_data |>
+  ggplot(aes(income_group, government_effectiveness, fill = income_group)) +
+  geom_boxplot() +
+  geom_jitter(width = 0.1, alpha = 0.4) +
+  scale_fill_manual(values = color_blind_friendly_cols) +
+  labs(
+    title = "Figure 13. Government Effectiveness Scores by Income Group",
+    x = "Income Group",
+    y = "Government Effectiveness Score (-2.5 to +2.5)",
+    fill = "Income Group"
+  )
+p13
+
+
+# 4. Scatterplots and Faceted Comparisons (Figures 14-19)
+
+# Figure 14. Rule of Law and Log GDP per Capita
+p14 <- rq2_data |>
+  ggplot(aes(rule_of_law, log_gdp_per_capita, color = income_group)) +
+  geom_point(size = 3) +
+  scale_color_manual(values = color_blind_friendly_cols) +
+  labs(
+    title = "Figure 14. Rule of Law and Log GDP per Capita",
+    x = "Rule of Law Score (-2.5 to +2.5)",
+    y = "Log GDP per Capita",
+    color = "Income Group"
+  )
+p14
+
+# Figure 15. Government Effectiveness and Log GDP per Capita
+p15 <- rq2_data |>
+  ggplot(aes(government_effectiveness, log_gdp_per_capita, color = income_group)) +
+  geom_point(size = 3) +
+  scale_color_manual(values = color_blind_friendly_cols) +
+  labs(
+    title = "Figure 15. Government Effectiveness and Log GDP per Capita",
+    x = "Government Effectiveness Score (-2.5 to +2.5)",
+    y = "Log GDP per Capita",
+    color = "Income Group"
+  )
+p15
+
+# Figure 16. Rule of Law and Log GDP per Capita by Income Group
+p16 <- rq2_data |>
+  ggplot(aes(rule_of_law, log_gdp_per_capita, color = income_group)) +
+  geom_point(size = 3) +
+  facet_grid(. ~ income_group) +
+  scale_color_manual(values = color_blind_friendly_cols) +
+  labs(
+    title = "Figure 16. Rule of Law and Log GDP per Capita by Income Group",
+    x = "Rule of Law Score",
+    y = "Log GDP per Capita",
+    color = "Income Group"
+  )
+p16
+
+# Figure 17. Government Effectiveness and Log GDP per Capita by Income Group
+p17 <- rq2_data |>
+  ggplot(aes(government_effectiveness, log_gdp_per_capita, color = income_group)) +
+  geom_point(size = 3) +
+  facet_grid(. ~ income_group) +
+  scale_color_manual(values = color_blind_friendly_cols) +
+  labs(
+    title = "Figure 17. Government Effectiveness and Log GDP per Capita by Income Group",
+    x = "Government Effectiveness Score",
+    y = "Log GDP per Capita",
+    color = "Income Group"
+  )
+p17
+
+# Figure 18. Rule of Law and Log GDP per Capita by Income Group and Region
+p18 <- rq2_data |>
+  ggplot(aes(rule_of_law, log_gdp_per_capita, color = income_group)) +
+  geom_point(size = 2) +
+  facet_grid(income_group ~ region) +
+  scale_color_manual(values = color_blind_friendly_cols) +
+  labs(
+    title = "Figure 18. Rule of Law and Log GDP per Capita by Income Group and Region",
+    x = "Rule of Law Score",
+    y = "Log GDP per Capita",
+    color = "Income Group"
+  )
+p18
+
+# Figure 19. Government Effectiveness and Log GDP per Capita by Income Group and Region
+p19 <- rq2_data |>
+  ggplot(aes(government_effectiveness, log_gdp_per_capita, color = income_group)) +
+  geom_point(size = 2) +
+  facet_grid(income_group ~ region) +
+  scale_color_manual(values = color_blind_friendly_cols) +
+  labs(
+    title = "Figure 19. Government Effectiveness and Log GDP per Capita by Income Group and Region",
+    x = "Government Effectiveness Score",
+    y = "Log GDP per Capita",
+    color = "Income Group"
+  )
+p19
+
+```
+
+
+### Appendix B: R Output
+
+## B.1 Data Preparation and Cleaning Output
+
+```{r appendix-b1-output, echo=FALSE}
+str(developing_2024)
+```
+
+## B.2 General Descriptive Statistics Output
+
+```{r appendix-b2-output, echo=FALSE}
+income_summary
+region_summary
+
+developing_2024 |>
+  select(where(is.numeric)) |>
+  summary()
+
+sd_summary
+
+# Figures 1-6 (not stored as variables in Results)
+ggplot(developing_2024, aes(x = income_group)) +
+  geom_bar(fill = "steelblue") +
+  labs(title = "Figure 1. Distribution of Countries by Income Group", x = "Income Group", y = "Number of Countries") +
+  theme_minimal()
+
+ggplot(developing_2024, aes(x = region)) +
+  geom_bar(fill = "steelblue") +
+  labs(title = "Figure 2. Distribution of Countries by Region", x = "Geographical Region", y = "Number of Countries") +
+  theme_minimal()
+
+developing_2024 |>
+  filter(!is.na(cpi_score)) |>
+  ggplot(aes(x = cpi_score)) +
+  geom_histogram(binwidth = 5, fill = "steelblue", col = "black") +
+  labs(title = "Figure 3. Distribution of CPI Scores", x = "CPI Score", y = "Frequency") +
+  theme_minimal()
+
+developing_2024 |>
+  filter(!is.na(log_gdp_per_capita)) |>
+  ggplot(aes(x = log_gdp_per_capita)) +
+  geom_histogram(binwidth = 0.5, fill = "steelblue", col = "black") +
+  labs(title = "Figure 4. Distribution of Log GDP per Capita", x = "Log GDP per Capita", y = "Frequency") +
+  theme_minimal()
+
+developing_2024 |>
+  filter(!is.na(cpi_score)) |>
+  ggplot(aes(x = income_group, y = cpi_score)) +
+  geom_boxplot(fill = "steelblue") +
+  labs(title = "Figure 5. CPI Scores by Income Group", x = "Income Group", y = "CPI Score") +
+  theme_minimal()
+
+developing_2024 |>
+  filter(!is.na(log_gdp_per_capita)) |>
+  ggplot(aes(x = income_group, y = log_gdp_per_capita)) +
+  geom_boxplot(fill = "steelblue") +
+  labs(title = "Figure 6. Log GDP per Capita by Income Group", x = "Income Group", y = "Log GDP per Capita") +
+  theme_minimal()
+```
+
+## B.3 Research Question 1 Output
+
+```{r appendix-b3-output, echo=FALSE, fig.width=12, fig.height=8}
+rq1_data |> count(income_group)
+rq1_summary
+
+# Figures 7-9 (not stored as variables in Results)
+rq1_data |>
+  ggplot(aes(x = cpi_score, y = log_gdp_per_capita)) +
+  geom_point(aes(color = income_group), size = 3) +
+  labs(title = "Figure 7. CPI Score and Log GDP per Capita", x = "CPI Score", y = "Log GDP per Capita", color = "Income Group") +
+  theme_minimal()
+
+rq1_data |>
+  ggplot(aes(x = cpi_score, y = log_gdp_per_capita)) +
+  geom_point(aes(color = income_group), size = 3) +
+  facet_wrap(~ income_group) +
+  labs(title = "Figure 8. CPI and Log GDP per Capita by Income Group", x = "CPI Score", y = "Log GDP per Capita", color = "Income Group") +
+  theme_minimal()
+
+rq1_data |>
+  ggplot(aes(x = cpi_score, y = log_gdp_per_capita)) +
+  geom_point(aes(color = income_group), size = 2) +
+  facet_grid(income_group ~ region) +
+  labs(title = "Figure 9. CPI and Log GDP per Capita by Income Group and Region", x = "CPI Score", y = "Log GDP per Capita", color = "Income Group") +
+  theme_minimal()
+
+rq1_data |>
+  summarize(countries = n(), correlation = cor(cpi_score, log_gdp_per_capita))
+
+rq1_correlation
+```
+
+## B.4 Research Question 2 Output
+
+```{r appendix-b4-output, echo=FALSE, fig.width=12, fig.height=8}
+rq2_data |> summarize(total_countries = n())
+rq2_counts
+rq2_overall_summary
+rq2_group_summary
+p10
+p11
+p12
+p13
+p14
+p15
+p16
+p17
+p18
+p19
+```
+
+- Include the output corresponding to the code in Appendix A, arranged in the same order.
+
+## GLOSSARY
+
+- **AME (Americas):** Geographical region code used in the dataset to classify developing countries located in North, Central, and South America and the Caribbean.
+- **AP (Asia Pacific):** Geographical region code used in the dataset to classify developing countries and territories in East Asia, South Asia, Southeast Asia, and Oceania.
+- **Control of Corruption (cc):** A Worldwide Governance Indicators (WGI) dimension measuring perceptions of the extent to which public power is exercised for private gain, scored approximately from -2.5 to +2.5.
+- **Corruption Perceptions Index (CPI):** An annual index published by Transparency International scoring countries from 0 (highly corrupt) to 100 (very clean) based on expert and business assessments of public-sector corruption.
+- **ECA (Eastern Europe and Central Asia):** Geographical region code used in the dataset to classify developing countries in Eastern Europe, the Balkans, the Caucasus, and Central Asia.
+- **Faceting:** A ggplot2 visualization technique (facet_wrap() and facet_grid()) that splits a plot into multiple panels based on one or more categorical variables to compare patterns across subgroups.
+- **Foreign Direct Investment (FDI):** Net inflows of cross-border investment made to acquire a lasting management interest in an enterprise operating in another economy, measured as a percentage of GDP.
+- **Government Effectiveness (ge):** A Worldwide Governance Indicators (WGI) dimension measuring perceptions of public service quality, civil service independence, and policy formulation and implementation, scored approximately from -2.5 to +2.5.
+- **Gross Domestic Product (GDP) per Capita:** A country's total economic output divided by its midyear population, measured in current U.S. dollars.
+- **Gross National Income (GNI) per Capita Growth:** Annual percentage growth rate of gross national income per person based on constant local currency.
+- **Inflation Rate:** Annual percentage change in the cost to the average consumer of acquiring a basket of goods and services, measured by the Consumer Price Index.
+- **Interquartile Range (IQR):** A measure of statistical spread representing the middle 50% of a distribution, calculated as the difference between the third quartile ($Q_3$) and the first quartile ($Q_1$).
+- **ISO3 Country Code:** A standardized three-letter alphabetic code defined by the International Organization for Standardization to uniquely identify countries and territories across datasets.
+- **Log Transformation:** Applying the natural logarithm (log()) to a right-skewed positive variable such as GDP per capita to compress extreme upper values and make the distribution more symmetric.
+- **MENA (Middle East and North Africa):** Geographical region code used in the dataset to classify developing countries and territories across the Middle East and North Africa.
+- **Pearson Correlation ($r$):** A numerical measure of the strength and direction of the linear relationship between two quantitative variables, ranging from -1 to +1.
+- **Political Stability and Absence of Violence/Terrorism (pv):** A Worldwide Governance Indicators (WGI) dimension measuring perceptions of the likelihood of political instability or politically motivated violence, scored approximately from -2.5 to +2.5.
+- **Rule of Law (rl / RoL):** A Worldwide Governance Indicators (WGI) dimension measuring perceptions of confidence in and adherence to societal rules, contract enforcement, property rights, and the courts, scored approximately from -2.5 to +2.5.
+- **SSA (Sub-Saharan Africa):** Geographical region code used in the dataset to classify developing countries located south of the Sahara Desert in Africa.
+- **Unemployment Rate:** The share of the total labor force that is without work but available for and seeking employment, based on modeled International Labour Organization (ILO) estimates.
+- **World Development Indicators (WDI):** The World Bank's primary compilation of cross-country comparable development and macroeconomic statistics.
+- **Worldwide Governance Indicators (WGI):** A World Bank research dataset summarizing perceptions of governance quality across six dimensions in over 200 countries and territories.
