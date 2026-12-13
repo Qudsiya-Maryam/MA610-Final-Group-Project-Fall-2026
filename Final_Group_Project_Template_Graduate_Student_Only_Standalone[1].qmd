@@ -1,0 +1,154 @@
+---
+title: "Final Group Project Report Template (Graduate Students Only)"
+subtitle: "MA610: Introduction to Data Science · Fall 2026"
+author: "Instructor: Emmanuel Thompson"
+filters:
+  - highlight.lua
+format:
+  html:
+    toc: false
+    include-in-header:
+      text: |
+        <style>
+        h2, .h2 {
+          border-bottom: none;
+          padding-bottom: 0;
+        }
+        .hl {
+          background-color: #ffff00;
+        }
+        </style>
+  docx:
+    toc: false
+  pdf:
+    toc: false
+    include-in-header:
+      text: |
+        \usepackage{xcolor}
+        \usepackage{soulutf8}
+        \soulregister{\textbf}{1}
+        \soulregister{\texttt}{1}
+        \sethlcolor{yellow}
+---
+
+**Course code and course name:** [MA610 Introduction to Data Science]{.hl}
+
+**Instructor’s name:** Emmanuel Thompson
+
+**Group member 1:** [Type over this line to write your first and last name.] Degree program: [Type over this line to write your degree program.]
+
+**Group member 2:** [Type over this line to write your first and last name.] Degree program: [Type over this line to write your degree program.]
+
+**Group member 3:** [Type over this line to write your first and last name.] Degree program: [Type over this line to write your degree program.]
+
+If the group has two members, leave Group member 3 blank.
+
+**Submission date:** ____________________
+
+## PROJECT TITLE
+
+Project title: [Type over this line to write a title for the project.]
+
+## INTRODUCTION
+
+### Background of Study
+
+- Describe the context of the study and explain why the topic is worth investigating.
+
+### Purpose of the Study
+
+- State what the project aims to investigate or understand.
+
+### Research Questions
+
+- State two research questions for a two-member group or three research questions for a three-member group, with each member proposing one distinct question.
+
+## DATA AND METHODS
+
+### Data Source and Preparation
+
+- **Data source and variables:** Identify the data source, explain what one observation represents, and define the selected variables.
+- **Data cleaning:** Describe how missing values, duplicates, variable types, and unusual values were addressed. Justify the decisions made.
+- **Variable creation:** Explain how at least one new variable was constructed.
+- **Dataset size:** State the dimensions of the dataset before and after cleaning.
+- **Categorical variables:** Explain any grouping used to obtain 3–5 levels for each required categorical variable.
+
+### Statistical and Visualization Methods
+
+- Categorical variables: Describe the use of frequencies and percentages to summarize each categorical variable.
+- Quantitative variables: Identify and justify the selected measures of center, variability, and position to summarize each quantitative variable.
+- Visualization methods: Identify and justify the graph types selected for each research question, including distribution plots, bar charts, and scatterplots.
+- Faceting: Explain how `facet_wrap()` and `facet_grid()` are used to compare groups.
+  - The groups are the levels of a categorical variable.
+
+[**Note:** Present the numerical summaries, graphs, and their interpretations in the Results section.]{.hl}
+
+## RESULTS
+
+[**Note:** Present the descriptive statistics and visualizations described in Data and Methods here. Do not interpret an observed association as evidence of causation.]{.hl}
+
+### Research question 1
+
+- State the question and identify the variables used.
+- State and explain the main findings using specific numerical and graphical evidence and give a clear answer to the question.
+- Place the corresponding tables and figures after the explanation, not before it.
+- Number and label all tables and figures.
+
+### Research question 2
+
+- State the question and identify the variables used.
+- State and explain the main findings using specific numerical and graphical evidence and give a clear answer to the question.
+- Place the corresponding tables and figures after the explanation, not before it.
+- Number and label all tables and figures.
+
+### Research question 3
+
+A three-member group uses this section. A two-member group removes it.
+
+- State the question and identify the variables used.
+- State and explain the main findings using specific numerical and graphical evidence and give a clear answer to the question.
+- Place the corresponding tables and figures after the explanation, not before it.
+- Number and label all tables and figures.
+
+## CONCLUSIONS
+
+- Summarize the main findings and explain how they answer the research questions and fulfill the project’s purpose.
+- Base all conclusions on the evidence presented in the Results section.
+
+## REFERENCES
+
+- Cite the dataset and its variable documentation. If obtained from a secondary site, such as Kaggle, also cite the original source when identifiable.
+- Cite all other materials consulted or used in the project.
+- Use APA format for in-text citations and the reference list.
+
+[**Note:** For guidance regarding in-text citation and referencing, consult [Southeast’s APA Style Guide](https://semo.edu/student-support/academic-support/learning-assistance/writing-lab/apa-style).]{.hl}
+
+## CONTRIBUTION STATEMENTS
+
+Describe each group member’s specific contributions to the project report:
+
+- INTRODUCTION
+- DATA AND METHODS
+- RESULTS
+- CONCLUSIONS
+- REFERENCES
+- APPENDICES
+- GLOSSARY
+
+**Example: Emmanuel Thompson (ET):** ET contributed in writing the Introduction and Data and Methods, and the Reference sections.
+
+## APPENDICES
+
+### Appendix A: R Code
+
+- Include the annotated R code used to prepare the data and produce the analyses, tables, and graphs.
+
+### Appendix B: R Output
+
+- Include the output corresponding to the code in Appendix A, arranged in the same order.
+
+## GLOSSARY
+
+- Include the specialized terms used in the report.
+- List the terms in alphabetical order.
+- For each term, give the term and a brief definition.
